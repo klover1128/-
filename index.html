@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>한일고 수업안내</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121a2b;
+      --muted: #93a2b7;
+      --text: #e7eef8;
+      --accent: #6aa4ff;
+      --bot: #1e2a44;
+      --user: #2f3f6b;
+      --border: #2c3a57;
+      --green: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: linear-gradient(180deg, #0b1220, #0f1a33 60%, #0b1220); color: var(--text); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+    .wrap { max-width: 980px; margin: 24px auto; padding: 0 16px; }
+    header { display:flex; gap:12px; align-items:center; margin-bottom:16px; }
+    header .logo { width: 42px; height: 42px; border-radius: 10px; background: radial-gradient(circle at 30% 30%, #6aa4ff 0, #2f3f6b 40%, #0b1220 70%); box-shadow: 0 0 24px rgba(106,164,255,.3) inset, 0 6px 28px rgba(0,0,0,.3); }
+    header h1 { font-size: 22px; margin:0; font-weight:700; letter-spacing: .2px; }
+    header p { margin: 2px 0 0 0; color: var(--muted); font-size: 13px; }
+    .card { background: rgba(18,26,43,.75); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; backdrop-filter: blur(6px); }
+    .toolbar { display:flex; flex-wrap:wrap; gap:8px; padding: 12px; border-bottom: 1px solid var(--border); background: rgba(15,22,38,.6); }
+    .toolbar button, .toolbar a { background: #17223a; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 13px; cursor: pointer; }
+    .toolbar button:hover, .toolbar a:hover { border-color: var(--accent); }
+    .chat { height: min(62vh, 560px); overflow-y: auto; padding: 18px; display:flex; flex-direction: column; gap: 14px; scroll-behavior:smooth; }
+    .bubble { max-width: 78%; padding: 10px 12px; border-radius: 14px; line-height: 1.45; font-size: 15px; white-space: pre-wrap; word-break: break-word; border: 1px solid var(--border); }
+    .bot { align-self: flex-start; background: var(--bot); }
+    .user { align-self: flex-end; background: var(--user); }
+    .time { color: var(--muted); font-size: 11px; margin-top: 4px; }
+    .input { display:flex; gap:8px; padding: 12px; border-top: 1px solid var(--border); background: rgba(15,22,38,.6); }
+    textarea { flex: 1; resize: none; min-height: 44px; max-height: 140px; background: #0f1730; color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
+    .send { background: var(--accent); color: #071022; border: none; padding: 0 16px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+    .hint { color: var(--muted); font-size: 12px; padding: 10px 14px 14px; border-top: 1px dashed var(--border); }
+    .kbd { background: #0d1529; border:1px solid var(--border); border-radius:8px; padding:2px 6px; font-size:11px; }
+    .pill { display:inline-block; border:1px solid var(--border); padding:6px 8px; border-radius:999px; margin: 0 6px 6px 0; font-size:12px; cursor:pointer; color: var(--muted); }
+    .pill:hover { border-color: var(--accent); color: var(--text); }
+    .teach { padding: 10px 12px 16px; border-top:1px dashed var(--border); }
+    .teach h4 { margin: 6px 0 8px 0; font-size: 14px; color: var(--muted); }
+    .teach input, .teach textarea { width:100%; margin:6px 0 0 0; background:#0f1730; color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px; }
+    .teach button { margin-top:8px; }
+    .footer-note { color: var(--muted); font-size: 12px; text-align:center; padding: 12px; }
+    .success { color: var(--green); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>한일고 수업 안내</h1>
+        <p>11월달에 해당하는 내용을 담고 있습니다.</p>
+      </div>
+    </header>
+
+    <section class="card" role="main" aria-label="AI Chatbot">
+      <div class="toolbar">
+        <button id="reset">대화 초기화</button>
+        <button id="export">지식 내보내기(JSON)</button>
+        <label class="pill" title="지식 JSON 불러오기">
+          <input type="file" id="import" accept="application/json" style="display:none" />
+          JSON 불러오기
+        </label>
+        <a href="#" id="howto">설치/배포 안내</a>
+      </div>
+
+      <div id="chat" class="chat" tabindex="0" aria-live="polite"></div>
+
+      <div class="hint">
+        추천 질문: 
+        <span class="pill">시간표를 알려줘</span>
+        <span class="pill">동아리 모집 안내 만들어줘</span>
+        <span class="pill">AI 수업 자료 추천해줘</span>
+        <span class="pill">연락처 알려줘</span>
+      </div>
+
+      <div class="teach">
+        <h4>챗봇에 새 Q&A를 가르치기 (수업용)</h4>
+        <label>질문(키워드, 쉼표로 구분)</label>
+        <input id="teachKeywords" placeholder="예: 시간표, 교시, 수업" />
+        <label>응답 내용</label>
+        <textarea id="teachAnswer" rows="3" placeholder="예: 오늘의 시간표는 1교시 영어, 2교시 수학..."></textarea>
+        <button id="teachBtn">지식 추가</button>
+        <span id="teachMsg" class="success" aria-live="polite"></span>
+      </div>
+
+      <div class="input">
+        <textarea id="msg" placeholder="메시지를 입력하세요 (Shift+Enter 줄바꿈)" aria-label="메시지 입력"></textarea>
+        <button class="send" id="send">보내기</button>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      이 챗봇은 <b>100% 클라이언트</b>에서 실행됩니다. 학교/행사 안내, FAQ 등에 활용하세요.
+    </div>
+  </div>
+
+  <script>
+    // ---------------------------
+    // 지식(인텐트) 베이스 (키워드 매칭)
+    // ---------------------------
+    const defaultIntents = [
+      { keywords: ["시간표", "알려줘"], answer: "오늘의 예시 시간표입니다: 1교시 영어, 2교시 수학, 3교시 정보, 4교시 체육, 5교시 사회. 학교/학급에 맞게 '지식 추가' 기능으로 수정해 주세요." },
+      { keywords: ["동아리", "모집"], answer: "AI·로봇 동아리 모집 안내 예시: 매주 수요일 16:00, 정보실. 초보 환영! 문의: 010-0000-0000" },
+      { keywords: ["AI", "수업", "자료"], answer: "AI 수업 자료 예시: ① ChatGPT 프롬프트 가이드 ② Bing Image Creator 실습지 ③ Canva 영상편집 안내. 필요하시면 PDF로 만들어 드릴게요." },
+      { keywords: ["연락처", "알려줘"], answer: "학교 대표전화: 02-000-0000 / 행정실: 02-000-0001 / 상담실: 02-000-0002 (실제 번호로 수정해 주세요.)" },
+      { keywords: ["인사", "안녕"], answer: "안녕하세요! 학교 안내 챗봇입니다. 무엇을 도와드릴까요?" },
+      { keywords: ["급식", "메뉴"], answer: "오늘의 급식 예시: 현미밥, 닭강정, 야채무침, 된장국, 배. 급식실 메뉴표로 교체해 주세요!" },
+      { keywords: ["지도", "위치"], answer: "본관 1층: 교무실/행정실, 2층: 1학년 교실, 3층: 2학년 교실, 과학실은 별관 2층." },
+      { keywords: ["상담", "진로"], answer: "진로 상담 신청은 2층 상담실에서 매주 화/목 점심시간에 가능합니다. 간단한 신청서를 작성해 주세요." }
+    ];
+
+    const storageKey = "school_chatbot_knowledge_v1";
+
+    function loadIntents() {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved) return JSON.parse(saved);
+      } catch(e) {}
+      return defaultIntents.slice();
+    }
+
+    function saveIntents(intents) {
+      localStorage.setItem(storageKey, JSON.stringify(intents));
+    }
+
+    let intents = loadIntents();
+
+    function findAnswer(text) {
+      const q = normalize(text);
+      for (const it of intents) {
+        if (matches(q, it.keywords)) return it.answer;
+      }
+      let best = null, bestScore = 0;
+      for (const it of intents) {
+        const score = overlapScore(q, it.keywords);
+        if (score > bestScore) { bestScore = score; best = it; }
+      }
+      if (best && bestScore > 0) return best.answer;
+      return "도움이 필요하신 주제를 구체적으로 말씀해 주세요. 예: '시간표 알려줘', '동아리 모집 안내 만들어줘', 'AI 수업 자료 추천해줘'.";
+    }
+
+    function normalize(s){ return s.toLowerCase().replace(/\s+/g,' ').trim(); }
+    function matches(q, keywords){
+      return keywords.every(kw => q.includes(normalize(kw)));
+    }
+    function overlapScore(q, keywords){
+      return keywords.reduce((acc, kw)=>acc + (q.includes(normalize(kw))?1:0), 0);
+    }
+
+    const chat = document.getElementById('chat');
+    const msg = document.getElementById('msg');
+    const send = document.getElementById('send');
+    const resetBtn = document.getElementById('reset');
+    const exportBtn = document.getElementById('export');
+    const importInput = document.getElementById('import');
+    const howto = document.getElementById('howto');
+    const teachBtn = document.getElementById('teachBtn');
+    const teachKeywords = document.getElementById('teachKeywords');
+    const teachAnswer = document.getElementById('teachAnswer');
+    const teachMsg = document.getElementById('teachMsg');
+
+    function timeStr() {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2,'0');
+      const mm = String(d.getMinutes()).padStart(2,'0');
+      return `${hh}:${mm}`;
+    }
+
+    function addBubble(text, who='bot'){
+      const wrap = document.createElement('div');
+      wrap.className = 'bubble ' + (who==='bot' ? 'bot' : 'user');
+      wrap.innerText = text;
+      chat.appendChild(wrap);
+      const t = document.createElement('div');
+      t.className = 'time';
+      t.innerText = (who==='bot' ? "봇 · " : "나 · ") + timeStr();
+      chat.appendChild(t);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function greet(){
+      addBubble("안녕하세요! 학교 안내 챗봇입니다. \n무엇을 도와드릴까요?\n\n예) '시간표 알려줘', '동아리 모집 안내 만들어줘', 'AI 수업 자료 추천해줘'");
+    }
+
+    send.addEventListener('click', onSend);
+    msg.addEventListener('keydown', (e)=>{
+      if (e.key === 'Enter' && !e.shiftKey){
+        e.preventDefault(); onSend();
+      }
+    });
+
+    function onSend(){
+      const text = msg.value.trim();
+      if (!text) return;
+      addBubble(text, 'user');
+      msg.value='';
+      setTimeout(()=>{
+        const a = findAnswer(text);
+        addBubble(a, 'bot');
+      }, 250);
+    }
+
+    resetBtn.addEventListener('click', ()=>{
+      chat.innerHTML = '';
+      greet();
+    });
+
+    exportBtn.addEventListener('click', ()=>{
+      const data = JSON.stringify(intents, null, 2);
+      const blob = new Blob([data], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'chatbot_knowledge.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    importInput.addEventListener('change', (e)=>{
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (Array.isArray(imported)){
+            intents = imported;
+            saveIntents(intents);
+            addBubble("지식을 불러왔습니다. 질문해 보세요!", 'bot');
+          } else {
+            addBubble("JSON 형식이 올바르지 않습니다.", 'bot');
+          }
+        } catch (err){
+          addBubble("JSON 파싱 에러입니다.", 'bot');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    teachBtn.addEventListener('click', ()=>{
+      const kws = teachKeywords.value.split(',').map(s=>s.trim()).filter(Boolean);
+      const ans = teachAnswer.value.trim();
+      if (kws.length === 0 || !ans){
+        teachMsg.textContent = "키워드와 응답을 모두 입력하세요.";
+        setTimeout(()=> teachMsg.textContent='', 2000);
+        return;
+      }
+      intents.unshift({ keywords: kws, answer: ans });
+      saveIntents(intents);
+      teachKeywords.value=''; teachAnswer.value='';
+      teachMsg.textContent = "지식이 추가되었습니다!";
+      setTimeout(()=> teachMsg.textContent='', 2000);
+    });
+
+    howto.addEventListener('click', (e)=>{
+      e.preventDefault();
+      const guide = [
+        "배포 방법 안내:",
+        "1) CodePen: https://codepen.io/ → New Pen → HTML 패널에 이 파일 내용 전체 붙여넣기 → 저장하면 바로 실행/공유 가능",
+        "2) Netlify Drop: https://app.netlify.com/drop → index.html 파일을 그대로 드래그&드롭 → 즉시 URL 발급",
+        "3) GitHub Pages: 새 저장소 만들고 index.html 업로드 → Settings → Pages → main 브랜치 선택 → 공개 URL 발급",
+        "4) Glitch: https://glitch.com → New Project → hello-webpage → index.html 내용을 이 코드로 교체 → 공유",
+        "",
+        "※ 이 챗봇은 100% 클라이언트에서 실행되므로 서버/요금/로그인이 필요 없습니다."
+      ].join("\n");
+      alert(guide);
+    });
+
+    greet();
+  </script>
+</body>
+</html>
